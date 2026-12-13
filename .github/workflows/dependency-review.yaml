@@ -1,0 +1,38 @@
+name: dependency-review
+
+on:
+  workflow_call:
+    inputs:
+      fail-on-severity:
+        description: Minimum vulnerability severity that fails the review.
+        type: string
+        default: high
+      deny-licenses:
+        description: Comma-separated SPDX licenses to block.
+        type: string
+      allow-dependencies-licenses:
+        description: Comma-separated package URLs exempt from license validation.
+        type: string
+
+permissions: {}
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      pull-requests: write
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Dependency Review
+        uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: ${{ inputs.fail-on-severity }}
+          comment-summary-in-pr: on-failure
+          deny-licenses: ${{ inputs.deny-licenses }}
+          allow-dependencies-licenses: ${{ inputs.allow-dependencies-licenses }}

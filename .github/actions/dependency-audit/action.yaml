@@ -1,0 +1,19 @@
+name: Dependency audit
+description: Audit lockfiles and write a dependency report for the caller repository.
+inputs:
+  package-manager:
+    description: Package manager to audit (bun or pnpm).
+    required: true
+  trivy-targets:
+    description: Newline-separated lockfile paths.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Generate audit report
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        AUDIT_PACKAGE_MANAGER: ${{ inputs.package-manager }}
+        TRIVY_TARGETS: ${{ inputs.trivy-targets }}
+      run: node "$ACTION_PATH/dependency-audit.mjs" "$RUNNER_TEMP/trivy" "$RUNNER_TEMP/dependency-audit.md"

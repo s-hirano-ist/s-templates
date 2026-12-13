@@ -11,6 +11,10 @@ on:
         description: Newline-separated lockfile paths relative to the caller repository.
         required: true
         type: string
+    outputs:
+      scan-result:
+        description: Conclusion of the scan job, independent of PR comment publication.
+        value: ${{ jobs.scan.result }}
 
 permissions: {}
 

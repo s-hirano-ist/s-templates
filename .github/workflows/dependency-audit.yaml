@@ -14,7 +14,7 @@ on:
     outputs:
       scan-result:
         description: Conclusion of the scan job, independent of PR comment publication.
-        value: ${{ jobs.scan.result }}
+        value: ${{ jobs.scan.outputs.scan-result }}
 
 permissions: {}
 
@@ -27,6 +27,7 @@ jobs:
       contents: read
     outputs:
       artifact-id: ${{ steps.report.outputs.artifact-id }}
+      scan-result: ${{ job.status }}
     steps:
       - name: Check out caller repository
         id: checkout

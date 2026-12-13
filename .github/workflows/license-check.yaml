@@ -1,0 +1,25 @@
+name: license-check
+
+on: workflow_call
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-26.04
+    permissions: {}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout files
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+
+      - uses: $/.github/actions/setup-pnpm
+
+      - name: Generate license summary
+        run: pnpm license:summary
+
+      - name: Check for forbidden licenses
+        run: pnpm license:check

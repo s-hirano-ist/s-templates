@@ -1,0 +1,29 @@
+name: astro-ci
+
+on: workflow_call
+
+permissions: {}
+
+jobs:
+  quality:
+    runs-on: ubuntu-26.04
+    permissions: {}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Bun via mise
+        uses: jdx/mise-action@v5.6.0
+        with:
+          install_args: bun
+
+      - run: bun ci
+      - run: bun run check
+      - run: bun run fmt
+      - run: bun run lint
+      - run: bun run astro build
+        env:
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}

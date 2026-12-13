@@ -1,0 +1,64 @@
+name: Deploy pnpm site to GitHub Pages
+
+on:
+  workflow_call:
+    inputs:
+      build-script:
+        description: Package script that builds the Pages site.
+        type: string
+        required: true
+      artifact-path:
+        description: Directory containing the built Pages site.
+        type: string
+        required: true
+      skip-env-validation:
+        description: Set SKIP_ENV_VALIDATION for the build.
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      pages: write
+    timeout-minutes: 10
+    steps:
+      - name: Checkout files
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+
+      - uses: $/.github/actions/setup-pnpm
+
+      - name: Build Pages site
+        env:
+          BUILD_SCRIPT: ${{ inputs.build-script }}
+          SKIP_ENV_VALIDATION: ${{ inputs.skip-env-validation && 'true' || '' }}
+        run: pnpm run "$BUILD_SCRIPT"
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6.0.0
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: ${{ inputs.artifact-path }}
+
+  deploy:
+    runs-on: ubuntu-26.04
+    permissions:
+      pages: write
+      id-token: write
+    timeout-minutes: 10
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1

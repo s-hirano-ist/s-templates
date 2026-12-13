@@ -1,0 +1,30 @@
+name: Release Please with GitHub App
+description: Run Release Please using a short-lived GitHub App token.
+inputs:
+  app-client-id:
+    description: GitHub App client ID.
+    required: true
+  app-private-key:
+    description: GitHub App private key.
+    required: true
+outputs:
+  results:
+    description: JSON object containing the Release Please outputs.
+    value: ${{ toJSON(steps.release.outputs) }}
+runs:
+  using: composite
+  steps:
+    - name: Generate GitHub App token
+      id: app-token
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ inputs.app-private-key }}
+        permission-contents: write
+        permission-pull-requests: write
+    - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+      id: release
+      with:
+        token: ${{ steps.app-token.outputs.token }}
+        config-file: .release-please-config.json
+        manifest-file: .release-please-manifest.json

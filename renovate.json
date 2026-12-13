@@ -13,6 +13,18 @@
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) packageName=(?<packageName>\\S+)\\s+[^\\r\\n=]+\\s*=\\s*\"(?<currentValue>[^\\\"]+)\""
       ]
+    },
+    {
+      "customType": "regex",
+      "description": "Update Lighthouse CI in the Astro workflow",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/astro-lighthouse\\.yaml$/"
+      ],
+      "matchStrings": [
+        "@lhci/cli@(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "@lhci/cli",
+      "datasourceTemplate": "npm"
     }
   ],
   "packageRules": [
@@ -24,6 +36,15 @@
         "action"
       ],
       "pinDigests": false
+    },
+    {
+      "matchPackageNames": [
+        "@lhci/cli"
+      ],
+      "matchDatasources": [
+        "npm"
+      ],
+      "minimumReleaseAge": "1 day"
     }
   ],
   "constraints": {

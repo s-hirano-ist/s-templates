@@ -45,3 +45,11 @@ actionlint v1.7.12 の未対応構文に対する例外は、`$/` による自�
 公式資料: [GitHub workflow lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)、
 [gh-actions-lock](https://github.com/github/gh-actions-lock)、
 [Renovate GitHub Actions](https://docs.renovatebot.com/modules/manager/github-actions/)。
+
+## 共通ワークフロー
+
+- 依存監査とライセンス検査は `dependency-audit`、`osv-scanner`、`dependency-review`、`license-check` を利用できます。OSV は呼び出し元でスケジュールし、結果を Code Scanning に登録します。
+- Astro の品質検査と Lighthouse は `astro-ci`、`astro-lighthouse` を利用できます。Lighthouse の対象 URL と判定基準は呼び出し元の設定で管理します。
+- pnpm プロジェクト向けに `setup-pnpm`、`depcruise`、`jscpd`、`mutation-test`、`pnpm-pages` を提供します。pnpm と Node.js のバージョン、検査コマンドやサイトの出力先は呼び出し元で管理します。
+- `terraform-doppler` は Terraform の plan と apply を実行します。Doppler の接続先とトークン、起動条件は呼び出し元で指定します。
+- `renovate` と `release-please` の共通処理は呼び出し元の GitHub App を使います。更新ポリシー、対象パッケージと公開処理は呼び出し元で管理します。

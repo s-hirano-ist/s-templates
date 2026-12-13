@@ -1,0 +1,60 @@
+name: astro-lighthouse
+
+on: workflow_call
+
+permissions: {}
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install Bun via mise
+        uses: jdx/mise-action@v5.6.0
+        with:
+          install_args: bun
+
+      - name: Install dependencies
+        id: install
+        continue-on-error: true
+        run: bun ci
+
+      - name: Build production site
+        id: build
+        if: steps.install.outcome == 'success'
+        continue-on-error: true
+        run: bun run astro build
+        env:
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+
+      - name: Run Lighthouse audits
+        id: lhci
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          bunx --bun @lhci/cli@0.15.1 autorun 2>&1 | tee "${RUNNER_TEMP}/lhci-output.txt"
+        env:
+          LHCI_GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Publish Lighthouse PR comment
+        if: always() && github.event_name == 'pull_request'
+        uses: $/.github/actions/lighthouse-comment
+        env:
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          GITHUB_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          LHCI_OUTCOME: ${{ steps.lhci.outcome }}
+          LHCI_OUTPUT_PATH: ${{ runner.temp }}/lhci-output.txt

@@ -1,0 +1,116 @@
+name: Terraform with Doppler
+
+on:
+  workflow_call:
+    inputs:
+      operation:
+        description: Terraform operation (plan or apply).
+        type: string
+        required: true
+      directory:
+        description: Terraform root directory in the caller repository.
+        type: string
+        default: terraform
+      doppler-project:
+        description: Doppler project containing the Terraform secrets.
+        type: string
+        required: true
+      doppler-config:
+        description: Doppler configuration containing the Terraform secrets.
+        type: string
+        default: infra
+    secrets:
+      DOPPLER_TOKEN:
+        description: Doppler token for Terraform.
+        required: true
+
+permissions: {}
+
+jobs:
+  terraform:
+    name: Terraform ${{ inputs.operation }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    env:
+      DOPPLER_PROJECT: ${{ inputs.doppler-project }}
+      DOPPLER_CONFIG: ${{ inputs.doppler-config }}
+      TERRAFORM_DIRECTORY: ${{ inputs.directory }}
+      TF_CLOUD_ORGANIZATION: ${{ vars.TF_CLOUD_ORGANIZATION }}
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+      TF_WORKSPACE: ${{ vars.TF_WORKSPACE }}
+    steps:
+      - name: Verify operation
+        shell: bash
+        env:
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          case "$OPERATION" in
+            plan|apply) ;;
+            *) echo "::error::Expected operation to be plan or apply"; exit 1 ;;
+          esac
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install tools via mise
+        uses: jdx/mise-action@v5.6.0
+        with:
+          install_args: doppler terraform
+
+      - name: Check Terraform formatting
+        run: terraform -chdir="$TERRAFORM_DIRECTORY" fmt -check
+
+      - name: Check required configuration
+        shell: bash
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          : "${DOPPLER_TOKEN:?Set the DOPPLER_TOKEN repository secret}"
+          : "${TF_CLOUD_ORGANIZATION:?Set the TF_CLOUD_ORGANIZATION repository variable}"
+          : "${TF_WORKSPACE:?Set the TF_WORKSPACE repository variable}"
+
+      - name: Initialize Terraform
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+        run: doppler run --project "$DOPPLER_PROJECT" --config "$DOPPLER_CONFIG" -- terraform -chdir="$TERRAFORM_DIRECTORY" init -input=false
+
+      - name: Validate Terraform
+        run: terraform -chdir="$TERRAFORM_DIRECTORY" validate
+
+      - name: Plan Terraform changes
+        if: inputs.operation == 'plan'
+        shell: bash
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+        run: |
+          set +e
+          doppler run --project "$DOPPLER_PROJECT" --config "$DOPPLER_CONFIG" -- \
+            terraform -chdir="$TERRAFORM_DIRECTORY" plan -detailed-exitcode -input=false -no-color
+          exit_code=$?
+          set -e
+
+          case "${exit_code}" in
+            0)
+              echo "No Terraform changes." >>"${GITHUB_STEP_SUMMARY}"
+              ;;
+            2)
+              echo "Terraform changes detected. Review the plan in this job's log." >>"${GITHUB_STEP_SUMMARY}"
+              ;;
+            *)
+              echo "Terraform plan failed." >>"${GITHUB_STEP_SUMMARY}"
+              exit "${exit_code}"
+              ;;
+          esac
+      - name: Apply Terraform changes
+        if: inputs.operation == 'apply'
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+        run: |
+          doppler run --project "$DOPPLER_PROJECT" --config "$DOPPLER_CONFIG" -- \
+            terraform -chdir="$TERRAFORM_DIRECTORY" apply -auto-approve -input=false -no-color

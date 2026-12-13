@@ -1,0 +1,49 @@
+name: mutation-test
+
+on:
+  workflow_call:
+    inputs:
+      script:
+        description: Package script that runs mutation tests.
+        type: string
+        required: true
+      vitest-version:
+        description: Optional Vitest version for the mutation test runner.
+        type: string
+      report-path:
+        description: Path to the mutation report.
+        type: string
+        default: reports/mutation/
+
+permissions: {}
+
+jobs:
+  mutation-test:
+    runs-on: ubuntu-26.04
+    permissions: {}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout files
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+
+      - uses: $/.github/actions/setup-pnpm
+      - name: Install compatible Vitest in the disposable checkout
+        if: inputs.vitest-version != ''
+        env:
+          VITEST_VERSION: ${{ inputs.vitest-version }}
+        run: pnpm add -Dw --ignore-scripts "vitest@$VITEST_VERSION" # zizmor: ignore[adhoc-packages] -- Caller pins the compatibility version.
+      - name: Run mutation tests
+        env:
+          TEST_SCRIPT: ${{ inputs.script }}
+        run: pnpm run "$TEST_SCRIPT"
+
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: mutation-report
+          path: ${{ inputs.report-path }}
+          retention-days: 14

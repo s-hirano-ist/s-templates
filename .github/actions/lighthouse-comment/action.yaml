@@ -1,0 +1,10 @@
+name: Publish Lighthouse PR comment
+description: Update a PR comment with the Lighthouse CLI report.
+runs:
+  using: composite
+  steps:
+    - name: Update Lighthouse PR comment
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: node "$ACTION_PATH/comment-lighthouse-results.mjs"

@@ -21,7 +21,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Install Bun via mise
-        uses: jdx/mise-action@v5.6.0
+        uses: jdx/mise-action@v5.6.1
         with:
           install_args: bun
 

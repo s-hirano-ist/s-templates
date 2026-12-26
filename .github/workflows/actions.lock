@@ -57,7 +57,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
     '.github/workflows/renovate.yaml':
         - 'actions/create-github-app-token@v3.4.0'
-        - 'renovatebot/github-action@v48.0.3'
+        - 'renovatebot/github-action@v48.0.4'
     '.github/workflows/terraform-doppler.yaml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.7.0'
@@ -146,8 +146,8 @@ dependencies:
         commit: 'sha1-73e46992e05b19abd31f2f3c20e0e7370d762115'
         owner_id: 21320719
         repo_id: 262289747
-    'renovatebot/github-action@v48.0.3':
-        ref: 'v48.0.3'
-        commit: 'sha1-cd01a7e29b5091242878d716318b19d554f7ee30'
+    'renovatebot/github-action@v48.0.4':
+        ref: 'v48.0.4'
+        commit: 'sha1-6207c0d561960041bfbfef7521f6603c895b286a'
         owner_id: 38656520
         repo_id: 252754603

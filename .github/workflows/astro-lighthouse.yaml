@@ -45,7 +45,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          bunx --bun @lhci/cli@0.17.0 autorun 2>&1 | tee "${RUNNER_TEMP}/lhci-output.txt"
+          bunx --bun @lhci/cli@0.18.0 autorun 2>&1 | tee "${RUNNER_TEMP}/lhci-output.txt"
         env:
           LHCI_GITHUB_TOKEN: ${{ github.token }}
 

@@ -5,10 +5,10 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/astro-ci.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@v5.7.0'
+        - 'jdx/mise-action@v5.7.1'
     '.github/workflows/astro-lighthouse.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@v5.7.0'
+        - 'jdx/mise-action@v5.7.1'
     '.github/workflows/conventional-pr-title.yaml': []
     '.github/workflows/depcruise.yaml':
         - 'actions/checkout@v7.0.1'
@@ -29,7 +29,7 @@ workflows:
         - 'actions/dependency-review-action@v5.0.1'
     '.github/workflows/github-actions-lint.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@v5.7.0'
+        - 'jdx/mise-action@v5.7.1'
     '.github/workflows/jscpd.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/github-script@v9.0.0'
@@ -60,7 +60,7 @@ workflows:
         - 'renovatebot/github-action@v48.0.4'
     '.github/workflows/terraform-doppler.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@v5.7.0'
+        - 'jdx/mise-action@v5.7.1'
     '.github/workflows/verify-actions-lockfile.yaml':
         - 'actions/checkout@v7.0.1'
 dependencies:
@@ -126,9 +126,9 @@ dependencies:
         repo_id: 496012378
         uses:
             - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
-    'jdx/mise-action@v5.7.0':
-        ref: 'v5.7.0'
-        commit: 'sha1-c722c743dbd892aaee8cd40b27c07c71f159aa28'
+    'jdx/mise-action@v5.7.1':
+        ref: 'v5.7.1'
+        commit: 'sha1-a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
         owner_id: 216188
         repo_id: 738284564
     'oven-sh/setup-bun@v2.2.0':
